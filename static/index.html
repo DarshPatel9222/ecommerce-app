@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ARCA — E-Commerce</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Karla:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── Variables ── */
+:root{
+  --bg:#080808;--surf:#111111;--surf2:#191919;--border:#252525;
+  --text:#f0ead6;--muted:#6e6558;--gold:#c9a96e;--gold2:#7a6240;
+  --red:#d95e5e;--green:#5cad6e;--blue:#5e9ed9;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Karla',sans-serif;min-height:100vh}
+
+/* ── Auth Screen ── */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;
+  background:radial-gradient(ellipse at 30% 40%,#1a1208 0%,#080808 70%)}
+.auth-box{width:100%;max-width:400px;padding:2.5rem;background:var(--surf);
+  border:1px solid var(--border);border-radius:12px}
+.auth-logo{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;
+  letter-spacing:.4em;color:var(--gold);text-align:center;margin-bottom:.4rem}
+.auth-tagline{text-align:center;color:var(--muted);font-size:.78rem;
+  letter-spacing:.12em;text-transform:uppercase;margin-bottom:2rem}
+.auth-tabs{display:flex;margin-bottom:1.8rem;border-bottom:1px solid var(--border)}
+.auth-tab{flex:1;background:none;border:none;cursor:pointer;color:var(--muted);
+  font-family:'Karla',sans-serif;font-size:.8rem;letter-spacing:.1em;
+  text-transform:uppercase;padding:.7rem;transition:all .2s}
+.auth-tab.on{color:var(--gold);border-bottom:2px solid var(--gold);margin-bottom:-1px}
+.form-group{margin-bottom:1.1rem}
+.form-label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--muted);margin-bottom:.4rem}
+.form-input{width:100%;background:var(--surf2);border:1px solid var(--border);
+  color:var(--text);font-family:'Karla',sans-serif;font-size:.88rem;
+  padding:.65rem .9rem;border-radius:6px;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--gold2)}
+.form-input::placeholder{color:var(--muted)}
+.btn-primary{width:100%;background:var(--gold);color:#000;border:none;cursor:pointer;
+  font-family:'Karla',sans-serif;font-size:.82rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;padding:.85rem;
+  border-radius:6px;transition:opacity .2s;margin-top:.5rem}
+.btn-primary:hover:not(:disabled){opacity:.85}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.auth-err{color:var(--red);font-size:.78rem;margin-top:.75rem;text-align:center;
+  min-height:1.2rem}
+
+/* ── App Shell ── */
+#app{display:none;flex-direction:column;min-height:100vh}
+.hdr{position:sticky;top:0;z-index:100;display:flex;align-items:center;
+  justify-content:space-between;padding:0 2rem;height:62px;
+  background:rgba(8,8,8,.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border)}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;
+  letter-spacing:.35em;color:var(--gold)}
+.nav{display:flex;gap:.15rem}
+.nb{background:none;border:none;cursor:pointer;color:var(--muted);
+  font-family:'Karla',sans-serif;font-size:.76rem;letter-spacing:.12em;
+  text-transform:uppercase;padding:.45rem .8rem;border-radius:4px;transition:all .2s}
+.nb:hover{color:var(--text)}.nb.on{color:var(--gold);background:rgba(201,169,110,.09)}
+.hdr-right{display:flex;align-items:center;gap:.75rem}
+.user-pill{font-size:.72rem;color:var(--muted);letter-spacing:.04em;
+  max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-sm{background:none;border:1px solid var(--border);color:var(--muted);
+  cursor:pointer;font-family:'Karla',sans-serif;font-size:.72rem;
+  letter-spacing:.08em;text-transform:uppercase;padding:.38rem .75rem;
+  border-radius:4px;transition:all .2s}
+.btn-sm:hover{border-color:var(--muted);color:var(--text)}
+.cart-btn{display:flex;align-items:center;gap:.5rem;background:none;
+  border:1px solid var(--border);color:var(--text);cursor:pointer;
+  padding:.42rem 1rem;border-radius:4px;font-family:'Karla',sans-serif;
+  font-size:.8rem;letter-spacing:.05em;transition:all .2s}
+.cart-btn:hover{border-color:var(--gold);color:var(--gold)}
+.badge{background:var(--gold);color:#000;font-weight:700;font-size:.66rem;
+  min-width:18px;height:18px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;padding:0 3px}
+
+/* ── Main Layout ── */
+.main{max-width:1160px;margin:0 auto;padding:2.5rem 2rem;flex:1}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;
+  font-weight:400;margin-bottom:1.3rem}
+
+/* ── Search + Filter ── */
+.toolbar{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.search-wrap{position:relative;max-width:380px;flex:1}
+.s-icon{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);
+  color:var(--muted);pointer-events:none;font-size:.95rem}
+.s-input{width:100%;background:var(--surf2);border:1px solid var(--border);
+  color:var(--text);font-family:'Karla',sans-serif;font-size:.85rem;
+  padding:.55rem .9rem .55rem 2.4rem;border-radius:6px;outline:none;
+  transition:border-color .2s}
+.s-input:focus{border-color:var(--gold2)}.s-input::placeholder{color:var(--muted)}
+.s-hint{font-size:.7rem;color:var(--muted);font-family:'Courier New',monospace}
+.filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:2rem}
+.fb{background:none;border:1px solid var(--border);cursor:pointer;color:var(--muted);
+  font-family:'Karla',sans-serif;font-size:.74rem;letter-spacing:.1em;
+  text-transform:uppercase;padding:.35rem .8rem;border-radius:20px;transition:all .2s}
+.fb:hover{border-color:var(--muted);color:var(--text)}
+.fb.on{border-color:var(--gold);color:var(--gold);background:rgba(201,169,110,.08)}
+
+/* ── Product Grid ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:1.4rem}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--gold2)}
+.card-img{height:185px;display:flex;align-items:center;justify-content:center;
+  position:relative;font-size:3.8rem}
+.oos-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.78);
+  border:1px solid var(--red);color:var(--red);font-size:.67rem;
+  letter-spacing:.1em;text-transform:uppercase;padding:.22rem .55rem;border-radius:4px}
+.card-body{padding:1.1rem}
+.card-cat{font-size:.67rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:.28rem}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;
+  font-weight:600;margin-bottom:.28rem}
+.card-desc{font-size:.79rem;color:var(--muted);margin-bottom:.65rem;
+  line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}
+.card-rating{display:flex;align-items:center;gap:.38rem;margin-bottom:.8rem}
+.stars{letter-spacing:1px}.r-cnt{font-size:.71rem;color:var(--muted)}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.card-price{font-size:1rem;font-weight:500;color:var(--gold);flex-shrink:0}
+.card-actions{display:flex;gap:.35rem}
+.btn-cart{background:var(--gold);color:#000;border:none;cursor:pointer;
+  font-family:'Karla',sans-serif;font-size:.71rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;padding:.44rem .72rem;
+  border-radius:4px;transition:opacity .2s;white-space:nowrap}
+.btn-cart:hover:not(:disabled){opacity:.82}
+.btn-cart:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+.btn-rev-open{background:none;border:1px solid var(--border);color:var(--muted);
+  cursor:pointer;font-family:'Karla',sans-serif;font-size:.71rem;
+  letter-spacing:.05em;text-transform:uppercase;padding:.44rem .65rem;
+  border-radius:4px;transition:all .2s;white-space:nowrap}
+.btn-rev-open:hover{border-color:var(--gold2);color:var(--text)}
+
+/* ── Cart Drawer ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);
+  backdrop-filter:blur(3px);z-index:200}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:375px;
+  background:var(--surf);border-left:1px solid var(--border);z-index:300;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.dh{display:flex;align-items:center;justify-content:space-between;
+  padding:1.4rem 1.5rem;border-bottom:1px solid var(--border)}
+.dh-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600}
+.btn-x{background:none;border:none;cursor:pointer;color:var(--muted);
+  font-size:1.1rem;transition:color .2s;padding:4px;line-height:1}
+.btn-x:hover{color:var(--text)}
+.db{flex:1;overflow-y:auto;padding:.6rem 1.5rem}
+.empty-msg{text-align:center;color:var(--muted);padding:3rem 0;font-size:.88rem}
+.ci{display:flex;gap:.85rem;padding:.9rem 0;border-bottom:1px solid var(--border)}
+.ci-img{width:55px;height:55px;border-radius:6px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.45rem}
+.ci-inf{flex:1;min-width:0}
+.ci-name{font-size:.87rem;font-weight:500;margin-bottom:.18rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-price{font-size:.72rem;color:var(--gold);margin-bottom:.42rem;
+  font-family:'Courier New',monospace}
+.ci-ctrl{display:flex;align-items:center;gap:.42rem}
+.qb{background:var(--surf2);border:1px solid var(--border);cursor:pointer;
+  color:var(--text);width:24px;height:24px;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.qb:hover{border-color:var(--gold)}
+.qn{font-size:.82rem;min-width:18px;text-align:center}
+.btn-rm{background:none;border:none;cursor:pointer;color:var(--muted);
+  font-size:.71rem;margin-left:auto;text-transform:uppercase;
+  letter-spacing:.05em;transition:color .2s}
+.btn-rm:hover{color:var(--red)}
+.df{padding:1.35rem 1.5rem;border-top:1px solid var(--border)}
+.d-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem}
+.d-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--muted);font-family:'Courier New',monospace}
+.d-amt{font-family:'Cormorant Garamond',serif;font-size:1.55rem;color:var(--gold)}
+.btn-checkout{width:100%;background:var(--gold);color:#000;border:none;cursor:pointer;
+  font-family:'Karla',sans-serif;font-size:.82rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;padding:.85rem;
+  border-radius:6px;transition:opacity .2s}
+.btn-checkout:hover:not(:disabled){opacity:.85}
+.btn-checkout:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+
+/* ── Orders Page ── */
+.oc{background:var(--surf);border:1px solid var(--border);border-radius:10px;
+  padding:1.4rem;margin-bottom:1rem;transition:border-color .25s}
+.oc:hover{border-color:var(--gold2)}
+.oc-top{display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:.85rem;padding-bottom:.85rem;border-bottom:1px solid var(--border)}
+.oc-id{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;
+  margin-bottom:.18rem;word-break:break-all;font-size:.92rem}
+.oc-meta{font-size:.72rem;color:var(--muted);font-family:'Courier New',monospace}
+.oc-st{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:.26rem .62rem;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.s-pending   {background:rgba(110,101,88,.12);color:var(--muted);border:1px solid var(--border)}
+.s-processing{background:rgba(201,169,110,.1);color:var(--gold);border:1px solid rgba(201,169,110,.3)}
+.s-delivered {background:rgba(92,173,110,.12);color:var(--green);border:1px solid rgba(92,173,110,.3)}
+.s-failed    {background:rgba(217,94,94,.1);color:var(--red);border:1px solid rgba(217,94,94,.3)}
+.oi-rows{margin-bottom:.85rem}
+.oi-row{display:flex;justify-content:space-between;font-size:.81rem;
+  padding:.2rem 0;color:var(--muted)}.oi-row span:last-child{color:var(--text)}
+.oc-bot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  gap:.5rem;padding-top:.85rem;border-top:1px solid var(--border)}
+.oc-pay{font-size:.71rem;color:var(--muted);font-family:'Courier New',monospace}
+.oc-right{display:flex;align-items:center;gap:.85rem}
+.oc-total{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--gold)}
+.btn-pay-now{background:var(--gold);color:#000;border:none;cursor:pointer;
+  font-family:'Karla',sans-serif;font-size:.72rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;padding:.4rem .85rem;
+  border-radius:4px;transition:opacity .2s}
+.btn-pay-now:hover{opacity:.82}
+
+/* ── Payment Modal ── */
+.mbk{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);
+  z-index:500;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.modal{background:var(--surf);border:1px solid var(--border);border-radius:12px;
+  width:100%;max-width:440px;overflow:hidden}
+.mhd{display:flex;align-items:center;justify-content:space-between;
+  padding:1.35rem 1.5rem;border-bottom:1px solid var(--border)}
+.mhd-title{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:600}
+.mbdy{padding:1.5rem}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-bottom:1.5rem}
+.pay-method{background:var(--surf2);border:1px solid var(--border);cursor:pointer;
+  border-radius:8px;padding:.9rem .5rem;text-align:center;transition:all .2s}
+.pay-method:hover{border-color:var(--gold2)}
+.pay-method.on{border-color:var(--gold);background:rgba(201,169,110,.07)}
+.pm-icon{font-size:1.5rem;margin-bottom:.35rem}
+.pm-label{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pay-method.on .pm-label{color:var(--gold)}
+.card-fields{display:none;margin-bottom:1.2rem}
+.card-fields.show{display:block}
+.pay-total{display:flex;justify-content:space-between;align-items:baseline;
+  padding:.9rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  margin-bottom:1.2rem}
+.pay-total-lbl{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.pay-total-amt{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold)}
+.pay-result{text-align:center;padding:1rem 0}
+.pay-result-icon{font-size:2.5rem;margin-bottom:.75rem}
+.pay-result-msg{font-size:.9rem;line-height:1.55}
+.pay-result-msg.ok{color:var(--green)}
+.pay-result-msg.fail{color:var(--red)}
+
+/* ── Reviews Modal ── */
+.rv-mbk{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);
+  z-index:500;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.rv-modal{background:var(--surf);border:1px solid var(--border);border-radius:12px;
+  width:100%;max-width:520px;max-height:85vh;display:flex;flex-direction:column}
+.rv-mhd{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:1.3rem 1.5rem;border-bottom:1px solid var(--border)}
+.rv-prod{display:flex;gap:.85rem;align-items:center}
+.rv-prod-img{width:46px;height:46px;border-radius:6px;display:flex;
+  align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.rv-prod-name{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:600}
+.rv-prod-avg{font-size:.74rem;color:var(--muted);margin-top:.15rem}
+.rv-mbdy{flex:1;overflow-y:auto;padding:.9rem 1.5rem}
+.rv-card{padding:.8rem 0;border-bottom:1px solid var(--border)}
+.rv-card:last-child{border-bottom:none}
+.rv-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.22rem}
+.rv-email{font-size:.71rem;color:var(--muted);margin-top:.1rem}
+.rv-date{font-size:.69rem;color:var(--muted)}
+.rv-body{font-size:.82rem;line-height:1.6;margin-top:.25rem}
+.no-rv{color:var(--muted);font-size:.85rem;padding:1.5rem 0;text-align:center}
+.rv-madd{padding:1.1rem 1.5rem;border-top:1px solid var(--border)}
+.rv-madd-lbl{font-size:.69rem;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--muted);margin-bottom:.65rem}
+.star-row{display:flex;gap:.12rem;margin-bottom:.65rem}
+.sb{background:none;border:none;cursor:pointer;padding:2px;
+  font-size:1.3rem;line-height:1;transition:transform .12s}.sb:hover{transform:scale(1.2)}
+.rv-ta{width:100%;background:var(--surf2);border:1px solid var(--border);
+  color:var(--text);font-family:'Karla',sans-serif;font-size:.82rem;
+  padding:.58rem .8rem;border-radius:6px;outline:none;
+  resize:vertical;min-height:66px;transition:border-color .2s}
+.rv-ta:focus{border-color:var(--gold2)}.rv-ta::placeholder{color:var(--muted)}
+.btn-sub{background:var(--gold);color:#000;border:none;cursor:pointer;
+  font-family:'Karla',sans-serif;font-size:.74rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;padding:.46rem .95rem;
+  border-radius:4px;margin-top:.5rem;transition:opacity .2s}
+.btn-sub:hover:not(:disabled){opacity:.82}
+.btn-sub:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+
+/* ── Loading / Notification ── */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);
+  border-top-color:var(--gold);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notif{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);
+  background:var(--surf2);border:1px solid var(--gold2);color:var(--gold);
+  padding:.65rem 1.4rem;border-radius:4px;font-size:.82rem;
+  letter-spacing:.04em;z-index:600;animation:fu .3s ease;white-space:nowrap;
+  pointer-events:none}
+@keyframes fu{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.err-notif{border-color:var(--red);color:var(--red)}
+/* Skeleton */
+.skel{background:linear-gradient(90deg,var(--surf) 25%,var(--surf2) 50%,var(--surf) 75%);
+  background-size:200% 100%;animation:sk 1.2s infinite;border-radius:4px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.empty-state{text-align:center;color:var(--muted);padding:4rem 0;font-size:.9rem}
+
+/* ── Misc ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">ARCA</div>
+    <div class="auth-tagline">Luxury E-Commerce</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab on" onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="login-email" class="form-input" type="email" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="login-password" class="form-input" type="password" placeholder="••••••••"
+               onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Login</button>
+      <p class="auth-err" id="login-err"></p>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="reg-email" class="form-input" type="email" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone (optional)</label>
+        <input id="reg-phone" class="form-input" type="tel" placeholder="+91 99999 00000"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="reg-password" class="form-input" type="password" placeholder="Min 6 characters"
+               onkeydown="if(event.key==='Enter')doRegister()"/>
+      </div>
+      <button class="btn-primary" onclick="doRegister()">Create Account</button>
+      <p class="auth-err" id="reg-err"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════ -->
+<div id="app" style="display:none">
+  <!-- Header -->
+  <header class="hdr">
+    <span class="logo">ARCA</span>
+    <nav class="nav">
+      <button class="nb on" id="nav-shop"   onclick="showView('shop')">Shop</button>
+      <button class="nb"    id="nav-orders" onclick="showView('orders')">Orders</button>
+    </nav>
+    <div class="hdr-right">
+      <span class="user-pill" id="user-email"></span>
+      <button class="btn-sm" onclick="doLogout()">Logout</button>
+      <button class="cart-btn" onclick="toggleCart()">
+        Cart <span class="badge" id="cart-badge" style="display:none">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Cart Overlay + Drawer -->
+  <div class="overlay" id="cart-overlay" style="display:none" onclick="toggleCart()"></div>
+  <div class="drawer" id="cart-drawer">
+    <div class="dh">
+      <span class="dh-title">Cart</span>
+      <button class="btn-x" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="db" id="cart-items-container">
+      <p class="empty-msg">Your cart is empty.</p>
+    </div>
+    <div class="df">
+      <div class="d-total">
+        <span class="d-lbl">total_amount</span>
+        <span class="d-amt" id="cart-total">$0.00</span>
+      </div>
+      <button class="btn-checkout" id="btn-checkout" disabled onclick="doPlaceOrder()">
+        Place Order
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- ── Shop View ── -->
+    <div id="view-shop">
+      <h1 class="page-title">Collection</h1>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="s-icon">⌕</span>
+          <input class="s-input" id="search-input" type="text"
+                 placeholder="Search products…"
+                 oninput="onSearchInput(this.value)"/>
+        </div>
+        <span class="s-hint" id="search-hint"></span>
+      </div>
+      <div class="filters" id="cat-filters">
+        <button class="fb on" data-cid="" onclick="onCatFilter(this,'')">All</button>
+      </div>
+      <div class="grid" id="product-grid">
+        <!-- Skeleton cards on load -->
+        <div style="height:340px" class="skel"></div>
+        <div style="height:340px" class="skel"></div>
+        <div style="height:340px" class="skel"></div>
+      </div>
+    </div>
+
+    <!-- ── Orders View ── -->
+    <div id="view-orders" style="display:none">
+      <h1 class="page-title">My Orders</h1>
+      <div id="orders-container">
+        <div class="empty-state">Loading orders…</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAYMENT MODAL
+══════════════════════════════════════════ -->
+<div class="mbk" id="pay-modal" style="display:none">
+  <div class="modal">
+    <div class="mhd">
+      <span class="mhd-title">Payment</span>
+      <button class="btn-x" onclick="closePayModal()">✕</button>
+    </div>
+    <div class="mbdy">
+      <div id="pay-form">
+        <div class="pay-methods">
+          <div class="pay-method on" data-m="Credit Card" onclick="selectMethod(this)">
+            <div class="pm-icon">💳</div>
+            <div class="pm-label">Credit Card</div>
+          </div>
+          <div class="pay-method" data-m="UPI" onclick="selectMethod(this)">
+            <div class="pm-icon">📱</div>
+            <div class="pm-label">UPI</div>
+          </div>
+          <div class="pay-method" data-m="COD" onclick="selectMethod(this)">
+            <div class="pm-icon">💵</div>
+            <div class="pm-label">COD</div>
+          </div>
+        </div>
+
+        <!-- Card fields shown for Credit Card -->
+        <div class="card-fields show" id="card-fields">
+          <div class="form-group">
+            <label class="form-label">Card Number</label>
+            <input class="form-input" placeholder="4242 4242 4242 4242" maxlength="19"
+                   oninput="fmtCard(this)"/>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+            <div class="form-group">
+              <label class="form-label">Expiry</label>
+              <input class="form-input" placeholder="MM/YY" maxlength="5"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVV</label>
+              <input class="form-input" placeholder="•••" maxlength="3" type="password"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="pay-total">
+          <span class="pay-total-lbl">Total</span>
+          <span class="pay-total-amt" id="pay-amount">$0.00</span>
+        </div>
+        <button class="btn-primary" onclick="doPayment()">Pay Now</button>
+      </div>
+
+      <div class="pay-result" id="pay-result" style="display:none">
+        <div class="pay-result-icon" id="pay-icon"></div>
+        <div class="pay-result-msg" id="pay-msg"></div>
+        <button class="btn-primary" style="margin-top:1.2rem" onclick="closePayModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     REVIEWS MODAL
+══════════════════════════════════════════ -->
+<div class="rv-mbk" id="rv-modal" style="display:none" onclick="closeReviewModal()">
+  <div class="rv-modal" onclick="event.stopPropagation()">
+    <div class="rv-mhd">
+      <div class="rv-prod">
+        <div class="rv-prod-img" id="rv-prod-icon"></div>
+        <div>
+          <div class="rv-prod-name" id="rv-prod-name"></div>
+          <div class="rv-prod-avg" id="rv-prod-avg"></div>
+        </div>
+      </div>
+      <button class="btn-x" onclick="closeReviewModal()">✕</button>
+    </div>
+    <div class="rv-mbdy" id="rv-list"></div>
+    <div class="rv-madd">
+      <div class="rv-madd-lbl">Write a Review — INSERT INTO Reviews</div>
+      <div class="star-row" id="rv-stars">
+        <button class="sb" data-v="1" onclick="setRating(1)">☆</button>
+        <button class="sb" data-v="2" onclick="setRating(2)">☆</button>
+        <button class="sb" data-v="3" onclick="setRating(3)">☆</button>
+        <button class="sb" data-v="4" onclick="setRating(4)">☆</button>
+        <button class="sb" data-v="5" onclick="setRating(5)">☆</button>
+      </div>
+      <textarea class="rv-ta" id="rv-body" placeholder="Share your experience…"></textarea>
+      <br/>
+      <button class="btn-sub" id="rv-submit-btn" disabled onclick="submitReview()">Submit Review</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+const API = '';
+
+// ── State ─────────────────────────────────────────────────────────
+let token      = localStorage.getItem('arca_token');
+let authUser   = JSON.parse(localStorage.getItem('arca_user') || 'null');
+let cartItems  = [];
+let products   = [];
+let categories = [];
+let currentView = 'shop';
+let payOrderId  = null;
+let payAmount   = 0;
+let selectedMethod = 'Credit Card';
+let rvProductId = null;
+let rvRating    = 0;
+let searchTimer = null;
+
+// Product icon/bg mapping (cosmetic — no DB column needed)
+const PROD_META = {
+  'Merino Wool Coat':  {icon:'🧥', bg:'linear-gradient(135deg,#0d1b2a,#1b3a5c)'},
+  'Leather Oxford':    {icon:'👞', bg:'linear-gradient(135deg,#2a1500,#5c3010)'},
+  'Silk Scarf':        {icon:'🧣', bg:'linear-gradient(135deg,#1a0030,#4a1580)'},
+  'Cashmere Sweater':  {icon:'🧶', bg:'linear-gradient(135deg,#2a0000,#5c1010)'},
+  'Structured Tote':   {icon:'👜', bg:'linear-gradient(135deg,#001a0d,#004d2a)'},
+  'Tailored Trousers': {icon:'👖', bg:'linear-gradient(135deg,#0a1a1a,#0a3535)'},
+  'Puffer Jacket':     {icon:'🧤', bg:'linear-gradient(135deg,#1a1a00,#3a3a00)'},
+  'Chelsea Boots':     {icon:'🥾', bg:'linear-gradient(135deg,#1a0a00,#402000)'},
+  'Linen Shirt':       {icon:'👔', bg:'linear-gradient(135deg,#001a0a,#003020)'},
+};
+const getMeta = name => PROD_META[name] || {icon:'📦', bg:'linear-gradient(135deg,#1a1a1a,#2a2a2a)'};
+
+// ── API Helper ────────────────────────────────────────────────────
+async function api(method, path, body = null) {
+  const opts = {
+    method,
+    headers: {'Content-Type': 'application/json'},
+  };
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  if (body)  opts.body = JSON.stringify(body);
+  const res  = await fetch(API + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ── Notification ──────────────────────────────────────────────────
+let notifTimer = null;
+function toast(msg, isError = false) {
+  document.querySelectorAll('.notif').forEach(n => n.remove());
+  const el = document.createElement('div');
+  el.className = 'notif' + (isError ? ' err-notif' : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  if (notifTimer) clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.remove(), 2800);
+}
+
+// ── Helpers ───────────────────────────────────────────────────────
+const fmt  = n  => '$' + parseFloat(n).toFixed(2);
+const stars = (r, size=13) =>
+  [1,2,3,4,5].map(i =>
+    `<span style="color:${i<=Math.round(r)?'#c9a96e':'#2a2a2a'};font-size:${size}px">★</span>`
+  ).join('');
+
+function sCls(status) {
+  const m = {pending:'s-pending',processing:'s-processing',
+             delivered:'s-delivered',failed:'s-failed'};
+  return m[status] || 's-pending';
+}
+
+// ── Auth ──────────────────────────────────────────────────────────
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('on'));
+  event.target.classList.add('on');
+  document.getElementById('login-form').style.display    = tab==='login'    ? '' : 'none';
+  document.getElementById('register-form').style.display = tab==='register' ? '' : 'none';
+}
+
+async function doLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-err');
+  errEl.textContent = '';
+  try {
+    const data = await api('POST', '/auth/login', {email, password});
+    saveSession(data);
+  } catch(e) { errEl.textContent = e.message; }
+}
+
+async function doRegister() {
+  const email    = document.getElementById('reg-email').value.trim();
+  const phone    = document.getElementById('reg-phone').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const errEl    = document.getElementById('reg-err');
+  errEl.textContent = '';
+  try {
+    const data = await api('POST', '/auth/register', {email, phone, password});
+    saveSession(data);
+  } catch(e) { errEl.textContent = e.message; }
+}
+
+function saveSession({token: t, user: u}) {
+  token    = t;
+  authUser = u;
+  localStorage.setItem('arca_token', t);
+  localStorage.setItem('arca_user',  JSON.stringify(u));
+  startApp();
+}
+
+function doLogout() {
+  token = null; authUser = null; cartItems = [];
+  localStorage.removeItem('arca_token');
+  localStorage.removeItem('arca_user');
+  document.getElementById('app').style.display         = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ── App Start ─────────────────────────────────────────────────────
+async function startApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display         = 'flex';
+  document.getElementById('user-email').textContent    = authUser.email;
+  await Promise.all([loadCategories(), loadProducts(), loadCart()]);
+}
+
+// ── Views ─────────────────────────────────────────────────────────
+function showView(view) {
+  currentView = view;
+  document.getElementById('view-shop').style.display   = view==='shop'   ? '' : 'none';
+  document.getElementById('view-orders').style.display = view==='orders' ? '' : 'none';
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.getElementById('nav-'+view).classList.add('on');
+  if (view === 'orders') loadOrders();
+}
+
+// ── Categories ────────────────────────────────────────────────────
+async function loadCategories() {
+  try {
+    categories = await api('GET', '/categories');
+    const filtersEl = document.getElementById('cat-filters');
+    filtersEl.innerHTML =
+      `<button class="fb on" data-cid="" onclick="onCatFilter(this,'')">All</button>` +
+      categories.map(c =>
+        `<button class="fb" data-cid="${c.category_id}"
+           onclick="onCatFilter(this,${c.category_id})">${c.name}</button>`
+      ).join('');
+  } catch(e) { toast('Failed to load categories', true); }
+}
+
+function onCatFilter(btn, cid) {
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  loadProducts(document.getElementById('search-input').value, cid || '');
+}
+
+// ── Products ──────────────────────────────────────────────────────
+async function loadProducts(search='', categoryId='') {
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = [1,2,3,4,5,6].map(() =>
+    `<div style="height:340px" class="skel"></div>`
+  ).join('');
+
+  try {
+    let url = '/products?';
+    if (search)     url += `search=${encodeURIComponent(search)}&`;
+    if (categoryId) url += `category_id=${categoryId}`;
+    products = await api('GET', url);
+    renderProducts();
+  } catch(e) {
+    grid.innerHTML = `<p class="empty-state">Failed to load products.</p>`;
+  }
+}
+
+function renderProducts() {
+  const grid = document.getElementById('product-grid');
+  if (!products.length) {
+    grid.innerHTML = `<p class="empty-state" style="grid-column:1/-1">No products found.</p>`;
+    return;
+  }
+  grid.innerHTML = products.map(p => {
+    const meta   = getMeta(p.name);
+    const inCart = cartItems.find(i => i.product_id === p.product_id);
+    const avgR   = parseFloat(p.avg_rating||0);
+    return `
+    <div class="card">
+      <div class="card-img" style="background:${meta.bg}">
+        ${meta.icon}
+        ${p.stock_qty===0 ? '<span class="oos-badge">Out of Stock</span>' : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${p.category_name||''}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.description||''}</div>
+        <div class="card-rating">
+          ${avgR>0 ? `<span class="stars">${stars(avgR)}</span>
+            <span class="r-cnt">${avgR.toFixed(1)} (${p.review_count})</span>` :
+            `<span class="r-cnt">No reviews yet</span>`}
+        </div>
+        <div class="card-foot">
+          <span class="card-price">${fmt(p.price)}</span>
+          <div class="card-actions">
+            <button class="btn-rev-open"
+              onclick="openReviewModal('${p.product_id}')">
+              Reviews${p.review_count>0?` (${p.review_count})`:''}
+            </button>
+            <button class="btn-cart"
+              ${p.stock_qty===0?'disabled':''}
+              onclick="addToCart('${p.product_id}','${p.name.replace(/'/g,"\\'")}')">
+              ${inCart ? `In Cart (${inCart.quantity})` : p.stock_qty===0 ? 'Sold Out' : '+ Cart'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Search ────────────────────────────────────────────────────────
+function onSearchInput(val) {
+  // Debounce — wait 400ms after user stops typing
+  clearTimeout(searchTimer);
+  const activeCat = document.querySelector('.fb.on')?.dataset?.cid || '';
+  if (val.trim()) {
+    document.getElementById('search-hint').textContent =
+      `→ MATCH(name,description) AGAINST('${val}' IN NATURAL LANGUAGE MODE)`;
+  } else {
+    document.getElementById('search-hint').textContent = '';
+  }
+  searchTimer = setTimeout(() => loadProducts(val.trim(), activeCat), 400);
+}
+
+// ── Cart ──────────────────────────────────────────────────────────
+async function loadCart() {
+  try {
+    cartItems = await api('GET', '/cart');
+    renderCart();
+  } catch(e) { /* not logged in yet or empty */ }
+}
+
+function renderCart() {
+  const total  = cartItems.reduce((s,i) => s + i.price * i.quantity, 0);
+  const count  = cartItems.reduce((s,i) => s + i.quantity, 0);
+  const badge  = document.getElementById('cart-badge');
+  const totEl  = document.getElementById('cart-total');
+  const checkEl= document.getElementById('btn-checkout');
+  const contEl = document.getElementById('cart-items-container');
+
+  badge.style.display = count > 0 ? 'flex' : 'none';
+  badge.textContent   = count;
+  totEl.textContent   = fmt(total);
+  checkEl.disabled    = cartItems.length === 0;
+
+  if (!cartItems.length) {
+    contEl.innerHTML = `<p class="empty-msg">Cart is empty.</p>`;
+    return;
+  }
+  contEl.innerHTML = cartItems.map(item => {
+    const meta = getMeta(item.name);
+    return `
+    <div class="ci">
+      <div class="ci-img" style="background:${meta.bg}">${meta.icon}</div>
+      <div class="ci-inf">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">unit_price: ${fmt(item.price)}</div>
+        <div class="ci-ctrl">
+          <button class="qb" onclick="updateCartQty('${item.product_id}',${item.quantity-1})">−</button>
+          <span class="qn">${item.quantity}</span>
+          <button class="qb" onclick="updateCartQty('${item.product_id}',${item.quantity+1})">+</button>
+          <button class="btn-rm" onclick="removeFromCart('${item.product_id}')">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Also re-render products to update button states
+  if (products.length) renderProducts();
+}
+
+async function addToCart(productId, name) {
+  try {
+    await api('POST', '/cart', {product_id: productId, quantity: 1});
+    await loadCart();
+    toast(`${name} added to cart`);
+  } catch(e) { toast(e.message, true); }
+}
+
+async function updateCartQty(productId, qty) {
+  try {
+    await api('PUT', `/cart/${productId}`, {quantity: qty});
+    await loadCart();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function removeFromCart(productId) {
+  try {
+    await api('DELETE', `/cart/${productId}`);
+    await loadCart();
+  } catch(e) { toast(e.message, true); }
+}
+
+function toggleCart() {
+  const d = document.getElementById('cart-drawer');
+  const o = document.getElementById('cart-overlay');
+  const open = d.classList.contains('open');
+  d.classList.toggle('open', !open);
+  o.style.display = open ? 'none' : 'block';
+}
+
+// ── Orders ────────────────────────────────────────────────────────
+async function doPlaceOrder() {
+  const btn = document.getElementById('btn-checkout');
+  btn.disabled = true;
+  btn.textContent = 'Placing…';
+  try {
+    const order = await api('POST', '/orders');
+    await loadCart();
+    toggleCart();
+    // Open payment modal right after order is placed
+    openPayModal(order.order_id, order.total_amount);
+    toast('Order placed! Complete payment below.');
+  } catch(e) {
+    toast(e.message, true);
+    btn.disabled = false;
+    btn.textContent = 'Place Order';
+  }
+}
+
+async function loadOrders() {
+  const el = document.getElementById('orders-container');
+  el.innerHTML = `<div class="empty-state"><span class="spinner"></span></div>`;
+  try {
+    const orders = await api('GET', '/orders');
+    if (!orders.length) {
+      el.innerHTML = `<p class="empty-state">You have no orders yet.</p>`;
+      return;
+    }
+    el.innerHTML = orders.map(o => {
+      const isPending = o.status === 'pending' && o.pay_status !== 'paid';
+      return `
+      <div class="oc">
+        <div class="oc-top">
+          <div>
+            <div class="oc-id">${o.order_id}</div>
+            <div class="oc-meta">placed_at: ${o.placed_at?.slice?.(0,10) ?? o.placed_at}</div>
+          </div>
+          <span class="oc-st ${sCls(o.status)}">${o.status}</span>
+        </div>
+        <div class="oi-rows">
+          ${(o.items||[]).map(it =>
+            `<div class="oi-row">
+               <span>${it.name} × ${it.qty}</span>
+               <span>${fmt(it.unit_price * it.qty)}</span>
+             </div>`
+          ).join('')}
+        </div>
+        <div class="oc-bot">
+          <span class="oc-pay">
+            method:${o.method||'—'} · pay_status:${o.pay_status||'pending'}
+            ${o.paid_at ? ' · paid_at:'+o.paid_at.slice(0,10) : ''}
+          </span>
+          <div class="oc-right">
+            ${isPending
+              ? `<button class="btn-pay-now"
+                   onclick="openPayModal('${o.order_id}',${o.total_amount})">
+                   Pay Now
+                 </button>`
+              : ''}
+            <span class="oc-total">${fmt(o.total_amount)}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = `<p class="empty-state">Failed to load orders.</p>`;
+  }
+}
+
+// ── Payment Modal ─────────────────────────────────────────────────
+function openPayModal(orderId, amount) {
+  payOrderId = orderId;
+  payAmount  = amount;
+  document.getElementById('pay-amount').textContent = fmt(amount);
+  document.getElementById('pay-form').style.display   = '';
+  document.getElementById('pay-result').style.display = 'none';
+  document.getElementById('pay-modal').style.display  = 'flex';
+}
+
+function closePayModal() {
+  document.getElementById('pay-modal').style.display = 'none';
+  if (currentView === 'orders') loadOrders();
+}
+
+function selectMethod(el) {
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('on'));
+  el.classList.add('on');
+  selectedMethod = el.dataset.m;
+  document.getElementById('card-fields').classList.toggle('show', selectedMethod==='Credit Card');
+}
+
+function fmtCard(input) {
+  let v = input.value.replace(/\D/g,'').substring(0,16);
+  input.value = v.match(/.{1,4}/g)?.join(' ') || v;
+}
+
+async function doPayment() {
+  if (!payOrderId) return;
+  const btn = document.querySelector('#pay-form .btn-primary');
+  btn.disabled = true; btn.textContent = 'Processing…';
+
+  try {
+    const result = await api('POST', `/payment/${payOrderId}`, {method: selectedMethod});
+    document.getElementById('pay-form').style.display   = 'none';
+    document.getElementById('pay-result').style.display = 'block';
+    document.getElementById('pay-icon').textContent = result.success ? '✅' : '❌';
+    const msgEl = document.getElementById('pay-msg');
+    msgEl.textContent = result.message;
+    msgEl.className   = 'pay-result-msg ' + (result.success ? 'ok' : 'fail');
+  } catch(e) {
+    toast(e.message, true);
+    btn.disabled = false; btn.textContent = 'Pay Now';
+  }
+}
+
+// ── Reviews Modal ─────────────────────────────────────────────────
+async function openReviewModal(productId) {
+  rvProductId = productId;
+  rvRating    = 0;
+  document.getElementById('rv-body').value = '';
+  document.getElementById('rv-submit-btn').disabled = true;
+  updateStarDisplay();
+
+  const prod = products.find(p => p.product_id === productId);
+  if (prod) {
+    const meta = getMeta(prod.name);
+    document.getElementById('rv-prod-icon').style.background = meta.bg;
+    document.getElementById('rv-prod-icon').textContent = meta.icon;
+    document.getElementById('rv-prod-name').textContent = prod.name;
+    const avgR = parseFloat(prod.avg_rating||0);
+    document.getElementById('rv-prod-avg').innerHTML = avgR > 0
+      ? `${stars(avgR,11)} ${avgR.toFixed(1)} · ${prod.review_count} review${prod.review_count!==1?'s':''}`
+      : 'No reviews yet';
+  }
+
+  document.getElementById('rv-modal').style.display = 'flex';
+  await loadReviews(productId);
+}
+
+async function loadReviews(productId) {
+  const listEl = document.getElementById('rv-list');
+  listEl.innerHTML = `<p class="no-rv"><span class="spinner"></span></p>`;
+  try {
+    const reviews = await api('GET', `/products/${productId}/reviews`);
+    if (!reviews.length) {
+      listEl.innerHTML = `<p class="no-rv">Be the first to review this product.</p>`;
+      return;
+    }
+    listEl.innerHTML = reviews.map(r => `
+      <div class="rv-card">
+        <div class="rv-card-top">
+          ${stars(r.rating, 12)}
+          <span class="rv-date">${r.created_at?.slice?.(0,10)}</span>
+        </div>
+        <div class="rv-email">${r.email}</div>
+        <div class="rv-body">${r.body||''}</div>
+      </div>`
+    ).join('');
+  } catch(e) {
+    listEl.innerHTML = `<p class="no-rv">Failed to load reviews.</p>`;
+  }
+}
+
+function closeReviewModal() {
+  document.getElementById('rv-modal').style.display = 'none';
+  rvProductId = null; rvRating = 0;
+}
+
+function setRating(val) {
+  rvRating = val;
+  updateStarDisplay();
+  document.getElementById('rv-submit-btn').disabled =
+    !(rvRating > 0 && document.getElementById('rv-body').value.trim());
+}
+
+function updateStarDisplay() {
+  document.querySelectorAll('#rv-stars .sb').forEach((btn, idx) => {
+    btn.textContent = (idx+1) <= rvRating ? '★' : '☆';
+    btn.style.color = (idx+1) <= rvRating ? '#c9a96e' : '#6e6558';
+  });
+}
+
+document.getElementById('rv-body')?.addEventListener('input', () => {
+  document.getElementById('rv-submit-btn').disabled =
+    !(rvRating > 0 && document.getElementById('rv-body').value.trim());
+});
+
+async function submitReview() {
+  if (!rvProductId || !rvRating) return;
+  const body = document.getElementById('rv-body').value.trim();
+  try {
+    await api('POST', `/products/${rvProductId}/reviews`, {rating: rvRating, body});
+    toast('Review submitted!');
+    rvRating = 0; updateStarDisplay();
+    document.getElementById('rv-body').value = '';
+    document.getElementById('rv-submit-btn').disabled = true;
+    await loadReviews(rvProductId);
+    await loadProducts(document.getElementById('search-input').value,
+                       document.querySelector('.fb.on')?.dataset?.cid||'');
+  } catch(e) { toast(e.message, true); }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────
+if (token && authUser) {
+  startApp();
+}
+</script>
+</body>
+</html>
