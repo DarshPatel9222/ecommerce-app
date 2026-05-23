@@ -78,14 +78,6 @@ Output:
 
 ---
 
-### 5. Open in Browser
-
-```
-http://localhost:5000
-```
-
----
-
 ## Features
 
 | Feature              | Implementation |
